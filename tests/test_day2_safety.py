@@ -157,3 +157,4 @@ def test_guidance_mode_highlights_without_clicking(tmp_path: Path) -> None:
     assert "Step 1" in highlights[0].label
     assert logger.events_path.exists()
     assert (logger.session_dir / "step_01.png").exists()
+

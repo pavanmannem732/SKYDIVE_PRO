@@ -124,3 +124,4 @@ def confirm_or_block(
     if fn(decision.reason):
         return True, "Confirmed by user"
     return False, f"Cancelled by user: {decision.reason}"
+

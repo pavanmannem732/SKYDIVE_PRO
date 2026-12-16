@@ -155,3 +155,4 @@ class KillSwitch:
         if self._ms_hook:
             user32.UnhookWindowsHookEx(self._ms_hook)
             self._ms_hook = None
+

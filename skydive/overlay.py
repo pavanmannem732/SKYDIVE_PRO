@@ -117,3 +117,4 @@ def create_overlay_window(screen_rect: Optional[Rect] = None):
                 painter.drawText(lx + 9, ly + 17, self._target.label)
 
     return GuidanceOverlay(screen_rect)
+

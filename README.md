@@ -42,3 +42,4 @@ copy .env.example .env
 .\.venv\Scripts\python.exe tests\eval_tasks.py --explorer-folder "$env:USERPROFILE\Desktop\SkyDiveDemo"
 .\.venv\Scripts\python.exe tests\eval_tasks.py --check-dark-mode 0
 ```
+

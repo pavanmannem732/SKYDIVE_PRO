@@ -20,3 +20,4 @@ The system follows a modular **Capture → Ground → Reason → Guard → Execu
 - **Browser Grounding:** Chrome DevTools Protocol (CDP) / Playwright integration for Microsoft Edge.
 - **Capture & Packaging:** `Windows.Graphics.Capture` per-window capture, `dxcam` fallback, and MSIX/PyInstaller code signing.
 - **Benchmarking:** Hyper-V VM snapshot-based evaluation on a Windows subset of OSWorld with full Vision-only vs. SoM vs. Verified-SoM ablations.
+

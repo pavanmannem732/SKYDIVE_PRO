@@ -131,7 +131,11 @@ def send_mouse_click(x: int, y: int, double_click: bool = False) -> None:
             mi=MOUSEINPUT(dx=nx, dy=ny, mouseData=0, dwFlags=MOUSEEVENTF_LEFTUP, time=0, dwExtraInfo=None)
         ),
     )
-    _send_inputs([move, down, up])
+    _send_inputs([move])
+    time.sleep(0.02)
+    _send_inputs([down])
+    time.sleep(0.02)
+    _send_inputs([up])
     if double_click:
         time.sleep(0.05)
         _send_inputs([down, up])

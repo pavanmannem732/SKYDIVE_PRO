@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import ctypes
+import logging
+from ctypes import wintypes
 from dataclasses import dataclass
 from typing import Iterable, Tuple
 
 import mss
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageGrab
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -53,18 +57,66 @@ def ensure_dpi_awareness() -> None:
 
 def capture_virtual_desktop() -> Tuple[Image.Image, Rect]:
     """Capture the full Windows virtual desktop (all monitors) as an RGB PIL Image."""
+    img, rect, _ = capture_desktop_with_fallback(force_fallback=False)
+    return img, rect
+
+
+def capture_desktop_with_fallback(force_fallback: bool = False) -> Tuple[Image.Image, Rect, str]:
+    """Capture virtual desktop via mss primary, falling back to ImageGrab if unavailable."""
     ensure_dpi_awareness()
+    if not force_fallback:
+        try:
+            with mss.MSS() as sct:
+                mon = sct.monitors[0]
+                raw = sct.grab(mon)
+                img = Image.frombytes("RGB", raw.size, raw.bgra, "raw", "BGRX")
+                rect = Rect(
+                    left=int(mon["left"]),
+                    top=int(mon["top"]),
+                    right=int(mon["left"]) + int(mon["width"]),
+                    bottom=int(mon["top"]) + int(mon["height"]),
+                )
+                return img, rect, "mss"
+        except Exception as exc:
+            logger.warning("Primary mss capture failed (%s); using ImageGrab fallback.", exc)
+    else:
+        logger.info("Primary capture forced off; using ImageGrab fallback.")
+
+    img = ImageGrab.grab(all_screens=True).convert("RGB")
+    user32 = ctypes.windll.user32
+    vx = user32.GetSystemMetrics(76)
+    vy = user32.GetSystemMetrics(77)
+    vw = user32.GetSystemMetrics(78)
+    vh = user32.GetSystemMetrics(79)
+    rect = Rect(left=vx, top=vy, right=vx + vw, bottom=vy + vh)
+    return img, rect, "imagegrab_fallback"
+
+
+def capture_window(hwnd: int) -> Tuple[Image.Image, Rect]:
+    """Capture only the bounding rectangle of a single Windows HWND."""
+    ensure_dpi_awareness()
+    wr = wintypes.RECT()
+    # DWMWA_EXTENDED_FRAME_BOUNDS = 9 gives tight visible borders without drop shadows
+    hr = ctypes.windll.dwmapi.DwmGetWindowAttribute(
+        ctypes.c_void_p(hwnd),
+        ctypes.c_uint(9),
+        ctypes.byref(wr),
+        ctypes.sizeof(wr),
+    )
+    if hr != 0:
+        ctypes.windll.user32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(wr))
+
+    win_rect = Rect(left=wr.left, top=wr.top, right=wr.right, bottom=wr.bottom)
     with mss.MSS() as sct:
-        mon = sct.monitors[0]
+        mon = {
+            "left": win_rect.left,
+            "top": win_rect.top,
+            "width": max(1, win_rect.width),
+            "height": max(1, win_rect.height),
+        }
         raw = sct.grab(mon)
         img = Image.frombytes("RGB", raw.size, raw.bgra, "raw", "BGRX")
-        rect = Rect(
-            left=int(mon["left"]),
-            top=int(mon["top"]),
-            right=int(mon["left"]) + int(mon["width"]),
-            bottom=int(mon["top"]) + int(mon["height"]),
-        )
-        return img, rect
+        return img, win_rect
 
 
 def redact_regions(

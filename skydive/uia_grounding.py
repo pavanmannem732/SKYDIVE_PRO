@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import ctypes
+import logging
+import time
 from collections import deque
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -143,17 +147,48 @@ def _annotate_som(
     return annotated
 
 
+_UIA_CACHE: Dict[Tuple[int, int, int], Tuple[float, str, str, Dict[int, UIElement], List[Rect]]] = {}
+
+
+def clear_uia_cache() -> None:
+    """Clear the cached UIA foreground extraction results."""
+    _UIA_CACHE.clear()
+
+
 def extract_foreground_grounding(
     raw_image: Image.Image,
     screen_rect: Rect,
     max_nodes: int = 120,
     max_depth: int = 8,
+    cache_ttl_s: float = 0.0,
 ) -> GroundSnapshot:
     """Extract capped UIA elements from the foreground window and build SoM image."""
     ensure_dpi_awareness()
     import uiautomation as auto
 
     fg_hwnd = ctypes.windll.user32.GetForegroundWindow()
+    cache_key = (int(fg_hwnd), max_nodes, max_depth)
+    now = time.monotonic()
+
+    if cache_ttl_s > 0 and cache_key in _UIA_CACHE:
+        ts, cached_title, cached_proc, cached_elems, cached_pw = _UIA_CACHE[cache_key]
+        if (now - ts) <= cache_ttl_s:
+            logger.info("UIA cache hit for hwnd=%s", fg_hwnd)
+            redacted = redact_regions(raw_image, cached_pw, screen_rect)
+            annotated = _annotate_som(redacted, cached_elems, screen_rect)
+            return GroundSnapshot(
+                window_title=cached_title,
+                process_name=cached_proc,
+                screen_rect=screen_rect,
+                elements=cached_elems,
+                password_rects=cached_pw,
+                raw_image=redacted,
+                annotated_image=annotated,
+            )
+
+    if cache_ttl_s > 0:
+        logger.info("UIA cache refresh for hwnd=%s", fg_hwnd)
+
     root = None
     if fg_hwnd:
         try:
@@ -272,6 +307,9 @@ def extract_foreground_grounding(
                     queue.append((child, depth + 1))
             except Exception:
                 pass
+
+    if cache_ttl_s > 0:
+        _UIA_CACHE[cache_key] = (time.monotonic(), window_title, process_name, elements, password_rects)
 
     redacted = redact_regions(raw_image, password_rects, screen_rect)
     annotated = _annotate_som(redacted, elements, screen_rect)
