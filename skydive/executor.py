@@ -137,52 +137,52 @@ def send_mouse_click(x: int, y: int, double_click: bool = False) -> None:
         _send_inputs([down, up])
 
 
-def send_text_unicode(text: str) -> None:
-    """Type arbitrary Unicode text via KEYEVENTF_UNICODE."""
-    inputs: List[INPUT] = []
+def send_text_unicode(text: str, char_delay_s: float = 0.012) -> None:
+    """Type arbitrary Unicode text via KEYEVENTF_UNICODE with per-char pacing."""
     for ch in text:
         if ch == "\n":
-            inputs.append(
-                INPUT(
-                    type=INPUT_KEYBOARD,
-                    union=_INPUT_UNION(
-                        ki=KEYBDINPUT(wVk=0x0D, wScan=0, dwFlags=0, time=0, dwExtraInfo=None)
+            _send_inputs(
+                [
+                    INPUT(
+                        type=INPUT_KEYBOARD,
+                        union=_INPUT_UNION(
+                            ki=KEYBDINPUT(wVk=0x0D, wScan=0, dwFlags=0, time=0, dwExtraInfo=None)
+                        ),
                     ),
-                )
-            )
-            inputs.append(
-                INPUT(
-                    type=INPUT_KEYBOARD,
-                    union=_INPUT_UNION(
-                        ki=KEYBDINPUT(wVk=0x0D, wScan=0, dwFlags=KEYEVENTF_KEYUP, time=0, dwExtraInfo=None)
+                    INPUT(
+                        type=INPUT_KEYBOARD,
+                        union=_INPUT_UNION(
+                            ki=KEYBDINPUT(wVk=0x0D, wScan=0, dwFlags=KEYEVENTF_KEYUP, time=0, dwExtraInfo=None)
+                        ),
                     ),
-                )
+                ]
             )
-            continue
-        code = ord(ch)
-        inputs.append(
-            INPUT(
-                type=INPUT_KEYBOARD,
-                union=_INPUT_UNION(
-                    ki=KEYBDINPUT(wVk=0, wScan=code, dwFlags=KEYEVENTF_UNICODE, time=0, dwExtraInfo=None)
-                ),
+        else:
+            code = ord(ch)
+            _send_inputs(
+                [
+                    INPUT(
+                        type=INPUT_KEYBOARD,
+                        union=_INPUT_UNION(
+                            ki=KEYBDINPUT(wVk=0, wScan=code, dwFlags=KEYEVENTF_UNICODE, time=0, dwExtraInfo=None)
+                        ),
+                    ),
+                    INPUT(
+                        type=INPUT_KEYBOARD,
+                        union=_INPUT_UNION(
+                            ki=KEYBDINPUT(
+                                wVk=0,
+                                wScan=code,
+                                dwFlags=KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
+                                time=0,
+                                dwExtraInfo=None,
+                            )
+                        ),
+                    ),
+                ]
             )
-        )
-        inputs.append(
-            INPUT(
-                type=INPUT_KEYBOARD,
-                union=_INPUT_UNION(
-                    ki=KEYBDINPUT(
-                        wVk=0,
-                        wScan=code,
-                        dwFlags=KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
-                        time=0,
-                        dwExtraInfo=None,
-                    )
-                ),
-            )
-        )
-    _send_inputs(inputs)
+        if char_delay_s > 0:
+            time.sleep(char_delay_s)
 
 
 def _resolve_vk(key: str) -> int:
