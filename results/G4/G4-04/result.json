@@ -1,0 +1,10 @@
+{
+  "gate": "G4",
+  "test_id": "G4-04",
+  "passed": true,
+  "timestamp": "2026-12-16T18:07:19.920610+00:00",
+  "criteria": {
+    "hook_started_and_stopped": true,
+    "aborted": true
+  }
+}

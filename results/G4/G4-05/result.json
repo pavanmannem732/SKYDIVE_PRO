@@ -1,0 +1,15 @@
+{
+  "gate": "G4",
+  "test_id": "G4-05",
+  "passed": true,
+  "timestamp": "2026-12-16T18:07:28.551972+00:00",
+  "criteria": {
+    "decision": {
+      "name": "click_element",
+      "args": {
+        "element_id": 1
+      }
+    },
+    "bad_action": false
+  }
+}

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import io
+import logging
 import os
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Set
+
+logger = logging.getLogger(__name__)
 
 from PIL import Image
 
@@ -154,24 +157,42 @@ class GeminiVLMClient:
         )
 
         img_bytes = _image_to_jpeg_bytes(snapshot.annotated_image)
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=[
-                types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"),
-                prompt,
-            ],
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                tools=[self.tools],
-                temperature=0.1,
-            ),
-        )
+        max_retries = 3
+        backoff = 1.0
+        response = None
+        for attempt in range(max_retries + 1):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=[
+                        types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"),
+                        prompt,
+                    ],
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_INSTRUCTION,
+                        tools=[self.tools],
+                        tool_config=types.ToolConfig(
+                            function_calling_config=types.FunctionCallingConfig(mode="ANY")
+                        ),
+                        temperature=0.0,
+                    ),
+                )
+                break
+            except Exception as exc:
+                msg = str(exc).lower()
+                is_rate_limit = "429" in msg or "resource_exhausted" in msg or "rate" in msg
+                if is_rate_limit and attempt < max_retries:
+                    logger.warning("Rate limit hit (%s); backing off %.2fs before retry.", exc, backoff)
+                    time.sleep(backoff)
+                    backoff *= 2.0
+                    continue
+                raise
 
-        if response.function_calls:
+        if response and response.function_calls:
             fc = response.function_calls[0]
             return {"name": fc.name, "args": dict(fc.args or {})}
 
-        return {"name": "done", "args": {"summary": response.text or "No tool call returned."}}
+        raise RuntimeError("Model did not return a valid tool call (prose rejected).")
 
 
 def run_agent_loop(

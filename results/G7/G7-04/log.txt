@@ -1,0 +1,1 @@
+Tooltip text matches instruction ('Click File')

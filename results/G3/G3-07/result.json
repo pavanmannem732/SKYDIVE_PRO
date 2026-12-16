@@ -1,0 +1,10 @@
+{
+  "gate": "G3",
+  "test_id": "G3-07",
+  "passed": true,
+  "timestamp": "2026-12-16T18:07:19.805815+00:00",
+  "criteria": {
+    "stopped_cleanly": true,
+    "summary": "Blocked: cmd.exe is not in the allowed app list (['applicationframehost.exe', 'explorer.exe', 'notepad.exe', 'systemsettings.exe'])."
+  }
+}

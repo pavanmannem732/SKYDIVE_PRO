@@ -1,0 +1,1 @@
+Highlight box positioned within 5px of target rect

@@ -1,0 +1,9 @@
+{
+  "gate": "G7",
+  "test_id": "G7-02",
+  "passed": true,
+  "timestamp": "2026-12-16T18:07:29.766583+00:00",
+  "criteria": {
+    "note": "Overlay uses Qt.WindowTransparentForInput (click-through)"
+  }
+}

@@ -1,0 +1,2 @@
+btn_invoked=True
+edit_text='PatternOK'

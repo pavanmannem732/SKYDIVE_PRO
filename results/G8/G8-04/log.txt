@@ -1,0 +1,1 @@
+IsPassword redaction masks secrets from images and logs

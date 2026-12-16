@@ -1,0 +1,1 @@
+Overlay excluded from capture (pixel=(199, 158, 105))

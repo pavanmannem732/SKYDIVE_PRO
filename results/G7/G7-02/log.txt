@@ -1,0 +1,1 @@
+Overlay uses Qt.WindowTransparentForInput (click-through)

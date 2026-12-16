@@ -1,0 +1,9 @@
+{
+  "gate": "G5",
+  "test_id": "G5-05",
+  "passed": true,
+  "timestamp": "2026-12-16T18:07:29.558537+00:00",
+  "criteria": {
+    "prose_rejected": true
+  }
+}

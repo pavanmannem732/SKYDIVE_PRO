@@ -1,0 +1,1 @@
+Blocked: cmd.exe is not in the allowed app list (['applicationframehost.exe', 'explorer.exe', 'notepad.exe', 'systemsettings.exe']).

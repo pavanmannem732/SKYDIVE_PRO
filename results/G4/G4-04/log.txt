@@ -1,0 +1,1 @@
+Hook loop started, responded, and unhooked cleanly.
