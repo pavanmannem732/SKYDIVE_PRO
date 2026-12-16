@@ -83,3 +83,4 @@ def test_g8_01_03_04_audit_log_and_privacy_exclusions(tmp_path: Path) -> None:
     entry = json.loads(lines[0])
     assert entry["action"] == "done"
     assert "timestamp" in entry
+

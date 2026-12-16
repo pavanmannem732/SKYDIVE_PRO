@@ -240,7 +240,12 @@ def execute_click_element(element: UIElement, double_click: bool = False) -> str
 
 def execute_set_text(element: UIElement, text: str, replace: bool = True) -> str:
     """Set text using UIA ValuePattern when possible, else focus + SendInput."""
-    if replace and element.supports_value and element.control is not None:
+    # File dialogs (Save As / Open) often ignore UIA ValuePattern on Save; use SendInput so EN_CHANGE fires.
+    in_file_dialog = (
+        element.window_title.strip().lower() in {"save as", "open"}
+        or element.name.strip().lower().startswith("file name")
+    )
+    if replace and not in_file_dialog and element.supports_value and element.control is not None:
         try:
             pattern = element.control.GetValuePattern()
             if pattern is not None:

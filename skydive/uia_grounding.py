@@ -82,6 +82,53 @@ class GroundSnapshot:
         return "\n".join(lines)
 
 
+def get_window_process_name(hwnd: int) -> str:
+    """Return lowercase executable name for a window handle."""
+    if not hwnd:
+        return "unknown"
+    pid = ctypes.c_ulong(0)
+    ctypes.windll.user32.GetWindowThreadProcessId(ctypes.c_void_p(hwnd), ctypes.byref(pid))
+    return _get_process_name(int(pid.value))
+
+
+def find_window_by_process(process_name: str) -> int:
+    """Find the first visible top-level window belonging to process_name."""
+    target = process_name.strip().lower()
+    found = 0
+    WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    def _cb(hwnd: int, _lparam: int) -> bool:
+        nonlocal found
+        if ctypes.windll.user32.IsWindowVisible(hwnd):
+            if get_window_process_name(hwnd) == target:
+                found = int(hwnd)
+                return False
+        return True
+
+    ctypes.windll.user32.EnumWindows(WNDENUMPROC(_cb), 0)
+    return found
+
+
+def ensure_target_foreground(target_hwnd: int, target_process: str) -> bool:
+    """Ensure target_hwnd (or an owned dialog of target_process) is foreground."""
+    if not target_hwnd:
+        return True
+    user32 = ctypes.windll.user32
+    fg = user32.GetForegroundWindow()
+    if fg == target_hwnd:
+        return True
+    # Allow owned dialogs (e.g., Notepad's Save As modal) from the same process
+    if fg and get_window_process_name(fg) == target_process.strip().lower():
+        return True
+    user32.ShowWindow(ctypes.c_void_p(target_hwnd), 9)  # SW_RESTORE
+    user32.SetForegroundWindow(ctypes.c_void_p(target_hwnd))
+    time.sleep(0.15)
+    fg_after = user32.GetForegroundWindow()
+    return fg_after == target_hwnd or (
+        fg_after != 0 and get_window_process_name(fg_after) == target_process.strip().lower()
+    )
+
+
 def _get_process_name(pid: int) -> str:
     """Resolve process executable name from PID without external dependencies."""
     if pid <= 0:
@@ -166,7 +213,7 @@ def extract_foreground_grounding(
     ensure_dpi_awareness()
     import uiautomation as auto
 
-    fg_hwnd = ctypes.windll.user32.GetForegroundWindow()
+    fg_hwnd = ctypes.windll.user32.GetForegroundWindow() or 0
     cache_key = (int(fg_hwnd), max_nodes, max_depth)
     now = time.monotonic()
 

@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 from skydive.audit_log import AuditLogger
 from skydive.kill_switch import KillSwitch
+from skydive.uia_grounding import find_window_by_process
 from skydive.vlm_agent import GeminiVLMClient, run_agent_loop
 
 
@@ -28,15 +29,23 @@ def main() -> int:
     parser.add_argument("--no-kill-switch", action="store_true", help="Disable global kill switch hooks")
     args = parser.parse_args()
 
+    target_hwnd = None
+    target_process = None
     if args.launch_notepad:
         subprocess.Popen(["notepad.exe"])
         time.sleep(1.2)
+        target_process = "notepad.exe"
+        target_hwnd = find_window_by_process("notepad.exe")
     elif args.launch_explorer:
         subprocess.Popen(["explorer.exe"])
         time.sleep(1.2)
+        target_process = "explorer.exe"
+        target_hwnd = find_window_by_process("explorer.exe")
     elif args.launch_settings:
         os.startfile("ms-settings:")
         time.sleep(1.5)
+        target_process = "applicationframehost.exe"
+        target_hwnd = find_window_by_process("applicationframehost.exe")
 
     if not os.environ.get("GEMINI_API_KEY"):
         print("Error: GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.")
@@ -57,6 +66,8 @@ def main() -> int:
             mode=args.mode,
             audit_logger=logger,
             should_abort=(lambda: kill_switch.aborted) if kill_switch else None,
+            target_hwnd=target_hwnd,
+            target_process=target_process,
         )
     finally:
         if kill_switch:

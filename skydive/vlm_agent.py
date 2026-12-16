@@ -15,7 +15,12 @@ from skydive.capture import capture_virtual_desktop
 from skydive.executor import execute_click_element, execute_set_text, send_hotkey
 from skydive.guardrails import confirm_or_block, evaluate_action_policy
 from skydive.overlay import HighlightTarget
-from skydive.uia_grounding import GroundSnapshot, extract_foreground_grounding
+from skydive.uia_grounding import (
+    GroundSnapshot,
+    ensure_target_foreground,
+    extract_foreground_grounding,
+    get_window_process_name,
+)
 from skydive.verifier import action_signature, verify_step
 
 SYSTEM_INSTRUCTION = """You are SkyDive for Windows, a careful desktop computer-use agent.
@@ -182,13 +187,18 @@ def run_agent_loop(
     audit_logger: Optional[AuditLogger] = None,
     snapshot_fn: Optional[Callable[[], GroundSnapshot]] = None,
     should_abort: Optional[Callable[[], bool]] = None,
+    target_hwnd: Optional[int] = None,
+    target_process: Optional[str] = None,
 ) -> AgentRunResult:
     """Run the guarded, verified capture -> ground -> VLM -> execute loop."""
     history: List[StepRecord] = []
     start_time = time.monotonic()
     last_failed_sig: Optional[tuple[Any, ...]] = None
+    resolved_proc = target_process or (get_window_process_name(target_hwnd) if target_hwnd else None)
 
     def _default_snapshot() -> GroundSnapshot:
+        if target_hwnd and resolved_proc:
+            ensure_target_foreground(target_hwnd, resolved_proc)
         raw_img, rect = capture_virtual_desktop()
         return extract_foreground_grounding(raw_img, rect)
 
@@ -333,6 +343,22 @@ def run_agent_loop(
             time.sleep(step_delay)
             snapshot = get_snapshot()
             continue
+
+        if target_hwnd and resolved_proc:
+            if not ensure_target_foreground(target_hwnd, resolved_proc):
+                msg = f"Aborted step: lost focus from target {resolved_proc}."
+                history.append(
+                    StepRecord(
+                        step=step_idx,
+                        action=name,
+                        args=args,
+                        result=msg,
+                        window_title=snapshot.window_title,
+                        process_name=snapshot.process_name,
+                        verified=False,
+                    )
+                )
+                return AgentRunResult(success=False, summary=msg, steps=history)
 
         if name == "click_element" and elem is not None:
             res = execute_click_element(elem, double_click=bool(args.get("double_click", False)))
