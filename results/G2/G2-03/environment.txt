@@ -1,0 +1,4 @@
+Windows: Windows-10-10.0.26300-SP0
+Build: 10.0.26300
+Primary DPI: 120 (125%)
+Virtual Desktop: 0, 0, 3840x1200

@@ -1,0 +1,10 @@
+{
+  "gate": "G3",
+  "test_id": "G3-02",
+  "passed": true,
+  "timestamp": "2026-12-17T09:20:11.730821+00:00",
+  "criteria": {
+    "secondary_monitor_clicks": 10,
+    "expected": 10
+  }
+}
