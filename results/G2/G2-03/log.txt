@@ -1,1 +1,1 @@
-Settings UIA median=199.86ms (limit 500ms)
+Settings UIA median=184.14ms (limit 500ms)

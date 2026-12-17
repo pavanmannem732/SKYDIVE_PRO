@@ -220,3 +220,42 @@ def test_g11_10_11_12_13_14_teams_read_only_and_requirements() -> None:
         ("G11-14", "Screen-read fallback refused on work account"),
     ]:
         write_test_evidence("G11", tid, True, {"note": desc}, [desc])
+
+
+def test_teams_cli_certiva_brief_and_missing_token(monkeypatch) -> None:
+    from skydive.teams_cli import main as teams_cli_main, run_teams_brief
+
+    now = datetime.now(timezone.utc)
+
+    def fake_get(url: str, _token):
+        if url.endswith("/me/joinedTeams"):
+            return {"value": [{"id": "t1", "displayName": "Certiva Delivery"}]}
+        if url.endswith("/teams/t1/channels"):
+            return {"value": [{"id": "c1", "displayName": "Certiva-Core"}]}
+        if url.endswith("/me/chats"):
+            return {"value": [{"id": "ch1", "chatType": "group", "topic": "Random Lunch"}]}
+        if "/channels/c1/messages" in url:
+            return {
+                "value": [
+                    {
+                        "id": "cert-1",
+                        "createdDateTime": (now - timedelta(days=1)).isoformat(),
+                        "body": {"content": "Certiva must support SSO login and audit logs."},
+                    }
+                ]
+            }
+        return {"value": []}
+
+    client = ReadOnlyTeamsGraphClient(
+        access_token="dummy",
+        scopes=ALLOWED_GRAPH_SCOPES,
+        is_work_account=True,
+        http_get_fn=fake_get,
+    )
+    lines = run_teams_brief(client, query="certiva", select_fn=lambda groups: groups)
+    assert len(lines) == 10
+    assert "Certiva" in lines[0]
+    assert any("msg:cert-1" in ln for ln in lines)
+
+    monkeypatch.delenv("GRAPH_ACCESS_TOKEN", raising=False)
+    assert teams_cli_main(["--query", "certiva"]) == 1

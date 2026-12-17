@@ -2,7 +2,7 @@
   "gate": "G7",
   "test_id": "G7-01",
   "passed": true,
-  "timestamp": "2026-12-17T09:26:57.608640+00:00",
+  "timestamp": "2026-12-17T09:31:57.242059+00:00",
   "criteria": {
     "note": "Highlight box positioned within 5px of target rect"
   }

@@ -2,7 +2,7 @@
   "gate": "G8",
   "test_id": "G8-02",
   "passed": true,
-  "timestamp": "2026-12-17T09:26:57.613792+00:00",
+  "timestamp": "2026-12-17T09:31:57.250644+00:00",
   "criteria": {
     "note": "Overlay renders visible recording indicator pill"
   }

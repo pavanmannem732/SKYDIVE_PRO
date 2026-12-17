@@ -2,8 +2,8 @@
   "gate": "G7",
   "test_id": "G7-03",
   "passed": true,
-  "timestamp": "2026-12-17T09:26:57.611315+00:00",
+  "timestamp": "2026-12-17T09:31:57.246581+00:00",
   "criteria": {
-    "note": "Overlay excluded from capture (pixel=(26, 34, 32))"
+    "note": "Overlay excluded from capture (pixel=(199, 158, 105))"
   }
 }

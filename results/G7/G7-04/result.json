@@ -2,7 +2,7 @@
   "gate": "G7",
   "test_id": "G7-04",
   "passed": true,
-  "timestamp": "2026-12-17T09:26:57.613050+00:00",
+  "timestamp": "2026-12-17T09:31:57.248616+00:00",
   "criteria": {
     "note": "Tooltip text matches instruction ('Click File')"
   }

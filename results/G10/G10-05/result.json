@@ -2,7 +2,7 @@
   "gate": "G10",
   "test_id": "G10-05",
   "passed": true,
-  "timestamp": "2026-12-17T09:26:19.579177+00:00",
+  "timestamp": "2026-12-17T09:31:31.612455+00:00",
   "criteria": {
     "note": "Login/CAPTCHA wall detected and stopped without bypass"
   }
