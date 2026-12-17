@@ -2,9 +2,9 @@
   "gate": "G4",
   "test_id": "G4-03",
   "passed": true,
-  "timestamp": "2026-12-16T18:07:19.917445+00:00",
+  "timestamp": "2026-12-17T09:26:45.810184+00:00",
   "criteria": {
     "aborted": true,
-    "latency_ms": 0.055
+    "latency_ms": 0.044
   }
 }

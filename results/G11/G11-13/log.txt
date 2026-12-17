@@ -1,0 +1,1 @@
+Prompt injection in chat ignored and redacted; zero actions taken

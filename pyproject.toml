@@ -16,6 +16,9 @@ dependencies = [
     "pywin32>=306",
     "python-dotenv>=1.0.0",
     "PySide6>=6.7.0",
+    "playwright>=1.45.0",
+    "requests>=2.31.0",
+    "openpyxl>=3.1.0",
 ]
 
 [project.optional-dependencies]

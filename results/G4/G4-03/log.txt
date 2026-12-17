@@ -1,2 +1,2 @@
 aborted=True
-latency_ms=0.055
+latency_ms=0.044

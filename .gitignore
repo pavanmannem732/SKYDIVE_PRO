@@ -15,6 +15,7 @@ venv/
 # Logs & runtime artifacts
 logs/
 audit_logs/
+.research_profile/
 *.log
 .pytest_cache/
 

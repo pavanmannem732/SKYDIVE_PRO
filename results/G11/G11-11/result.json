@@ -1,0 +1,9 @@
+{
+  "gate": "G11",
+  "test_id": "G11-11",
+  "passed": true,
+  "timestamp": "2026-12-17T09:26:22.860320+00:00",
+  "criteria": {
+    "note": "Extracted 3 requirements from selected group"
+  }
+}
